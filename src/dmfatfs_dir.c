@@ -149,7 +149,6 @@ dmod_dmfsi_dif_api_declaration( 2.0, dmfatfs, int, _stat, (dmfsi_context_t ctx, 
     return DMFSI_OK;
 }
 
-/* Removes files and empty directories (dmvfs routes rmdir here as well). */
 dmod_dmfsi_dif_api_declaration( 1.0, dmfatfs, int, _statfs, (dmfsi_context_t ctx, dmfsi_statfs_t* stat) )
 {
     if (!dmfatfs_context_valid(ctx) || stat == NULL)
@@ -178,6 +177,7 @@ dmod_dmfsi_dif_api_declaration( 1.0, dmfatfs, int, _statfs, (dmfsi_context_t ctx
     return DMFSI_OK;
 }
 
+/* Removes files and empty directories (dmvfs routes rmdir here as well). */
 dmod_dmfsi_dif_api_declaration( 1.0, dmfatfs, int, _unlink, (dmfsi_context_t ctx, const char* path) )
 {
     if (!dmfatfs_context_valid(ctx) || dmfatfs_is_root(path))
