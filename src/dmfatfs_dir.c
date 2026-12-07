@@ -149,6 +149,34 @@ dmod_dmfsi_dif_api_declaration( 2.0, dmfatfs, int, _stat, (dmfsi_context_t ctx, 
     return DMFSI_OK;
 }
 
+dmod_dmfsi_dif_api_declaration( 1.0, dmfatfs, int, _statfs, (dmfsi_context_t ctx, dmfsi_statfs_t* stat) )
+{
+    if (!dmfatfs_context_valid(ctx) || stat == NULL)
+        return DMFSI_ERR_INVALID;
+
+    char* path = dmfatfs_make_path(ctx->volume, "/");
+    if (path == NULL)
+        return DMFSI_ERR_GENERAL;
+    DWORD free_clusters;
+    FATFS* fs;
+    FRESULT result = f_getfree(path, &free_clusters, &fs);
+    Dmod_Free(path);
+    if (result != FR_OK)
+        return dmfatfs_to_dmfsi(result);
+
+#if FF_MIN_SS == FF_MAX_SS
+    uint32_t sector_size = FF_MIN_SS;
+#else
+    uint32_t sector_size = fs->ssize;
+#endif
+    *stat = (dmfsi_statfs_t){
+        .block_count = fs->n_fatent - 2,
+        .free_blocks = free_clusters,
+        .block_size = fs->csize * sector_size,
+    };
+    return DMFSI_OK;
+}
+
 /* Removes files and empty directories (dmvfs routes rmdir here as well). */
 dmod_dmfsi_dif_api_declaration( 1.0, dmfatfs, int, _unlink, (dmfsi_context_t ctx, const char* path) )
 {
